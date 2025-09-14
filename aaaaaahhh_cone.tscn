@@ -1,0 +1,90 @@
+[gd_scene load_steps=14 format=3 uid="uid://dmqit6v6lragr"]
+
+[ext_resource type="Script" uid="uid://nw1gsowf6ce4" path="res://aaaaaahhh_cone.gd" id="1_bbuo5"]
+[ext_resource type="Shader" uid="uid://6df106514uwf" path="res://voice_shader.gdshader" id="1_o3qs2"]
+[ext_resource type="Texture2D" uid="uid://c0pu0ngbbx60i" path="res://addons/kenney_particle_pack/circle_04.png" id="2_bbuo5"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_272bh"]
+render_priority = 0
+shader = ExtResource("1_o3qs2")
+shader_parameter/hologram_color = Vector4(0, 0.6, 1, 1)
+shader_parameter/transparency = 0.6
+shader_parameter/glitch_strength = 0.3
+shader_parameter/glow_intensity = 0.4
+shader_parameter/time_factor = 1.0
+shader_parameter/noise_amount = 0.05
+shader_parameter/vertical_shift_speed = 0.1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lquwl"]
+bottom_radius = 0.0
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_1bvp3"]
+points = PackedVector3Array(0.309424, 1.01587, 0.43648, -0.515873, 0.92061, -0.0712297, -0.515873, 0.92061, 0.0872052, 0.0237287, -1.01587, 0.0237287, 0.341214, 1.01587, -0.420504, -0.229972, 1.01587, -0.483981, -0.198285, 1.01587, 0.499956, 0.531746, 0.984052, 0.0237287, -0.0395427, -0.984052, -0.0395427, -0.420504, 1.01587, 0.341214, 0.0872052, 0.92061, -0.515873, -0.452191, 0.984052, -0.293449, 0.0872052, 0.856969, 0.499956, 0.468167, 0.888789, -0.229972, 0.468167, 0.92061, 0.245948, -0.0395427, -0.92061, 0.0555182, 0.0555182, -0.92061, -0.0395427, -0.325238, 0.92061, -0.420504, -0.134809, 0.952232, -0.515873, 0.309424, 0.730084, 0.373003, -0.293449, 0.793527, 0.40469, -0.452191, 0.92061, 0.277737, -0.134809, 0.888789, 0.499956, 0.214261, 0.92061, -0.483981, 0.0555182, -0.888789, 0.0555182, 0.373003, 0.856969, -0.357028, -0.515873, 1.01587, 0.150784, 0.182471, 0.952232, 0.499956, 0.499956, 1.01587, -0.198285, 0.499956, 0.888789, -0.134809, -0.483981, 0.856969, -0.166496, 0.468167, 0.730084, 0.0872052)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5vw27"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_bbuo5")
+
+[sub_resource type="Gradient" id="Gradient_kek77"]
+offsets = PackedFloat32Array(0.000606796, 0.322872, 0.695028, 1)
+colors = PackedColorArray(2, 0, 0, 1, 1.862, 1.786, 0.678, 1, 0.598, 1.678, 2, 1, 1.678, 0.25, 2, 0.1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_4c57u"]
+gradient = SubResource("Gradient_kek77")
+use_hdr = true
+
+[sub_resource type="Curve" id="Curve_272bh"]
+_limits = [0.0, 1.5, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1.5), 1.24482, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_5vw27"]
+curve = SubResource("Curve_272bh")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_7mycd"]
+angle_min = 1.07288e-05
+angle_max = 40.0
+direction = Vector3(0, 0, 0)
+spread = 0.0
+radial_velocity_min = -2.23517e-05
+radial_velocity_max = -2.23517e-05
+gravity = Vector3(0, 0, -1)
+linear_accel_min = -2.23517e-06
+linear_accel_max = -2.23517e-06
+scale_curve = SubResource("CurveTexture_5vw27")
+color_ramp = SubResource("GradientTexture1D_4c57u")
+
+[sub_resource type="QuadMesh" id="QuadMesh_272bh"]
+
+[node name="AaaaaahhhCone" type="Area3D"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("1_bbuo5")
+
+[node name="Cone" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("ShaderMaterial_272bh")
+mesh = SubResource("CylinderMesh_lquwl")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("ConvexPolygonShape3D_1bvp3")
+disabled = true
+
+[node name="GPUParticles3D" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_5vw27")
+emitting = false
+amount = 2
+lifetime = 1.25
+randomness = 0.39
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_7mycd")
+draw_pass_1 = SubResource("QuadMesh_272bh")
+
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]
+[connection signal="area_exited" from="." to="." method="_on_area_exited"]

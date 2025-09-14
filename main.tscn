@@ -1,0 +1,193 @@
+[gd_scene load_steps=16 format=3 uid="uid://cqsodpswgup8w"]
+
+[ext_resource type="Script" uid="uid://cfxf4wpwr3y2p" path="res://main.gd" id="1_fsva1"]
+[ext_resource type="Script" uid="uid://crmuu6iom1yyq" path="res://decibel_display.gd" id="2_272bh"]
+[ext_resource type="Script" uid="uid://p44iygofpsot" path="res://spatial_anchor_save.gd" id="3_4c57u"]
+[ext_resource type="PackedScene" uid="uid://bcjp8kcgde4cs" path="res://scene_anchor.tscn" id="4_3u3ah"]
+[ext_resource type="PackedScene" uid="uid://s20tt4xccmq6" path="res://explosion.tscn" id="4_lquwl"]
+[ext_resource type="PackedScene" uid="uid://dsfd7xrm6o50p" path="res://spatial_anchor.tscn" id="5_g7mio"]
+[ext_resource type="PackedScene" uid="uid://clw71rqf00mx6" path="res://burger.tscn" id="7_kek77"]
+[ext_resource type="Script" uid="uid://cf4fv8fk7njkq" path="res://meta_platform.gd" id="8_5vw27"]
+[ext_resource type="Script" uid="uid://buwpyphjew3d6" path="res://microphone_input.gd" id="8_kek77"]
+[ext_resource type="Script" uid="uid://d4bk5vpx12rmy" path="res://multiplayer_manager.gd" id="9_kek77"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_0x6cv"]
+sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+ground_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+
+[sub_resource type="Sky" id="Sky_dqyx0"]
+sky_material = SubResource("ProceduralSkyMaterial_0x6cv")
+
+[sub_resource type="Environment" id="Environment_m0xew"]
+background_mode = 1
+background_color = Color(0.3, 0.3, 0.3, 1)
+sky = SubResource("Sky_dqyx0")
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_4c57u"]
+properties/0/path = NodePath("XROrigin3D/SharedAnchor/Burger:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath("XROrigin3D/SharedAnchor/Explosion:position")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("XROrigin3D/SharedAnchor/Explosion/Sparks:emitting")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath("XROrigin3D/SharedAnchor/Explosion/Fire:emitting")
+properties/3/spawn = true
+properties/3/replication_mode = 1
+properties/4/path = NodePath("XROrigin3D/SharedAnchor/Explosion/AudioStreamPlayer3D:playing")
+properties/4/spawn = true
+properties/4/replication_mode = 1
+
+[sub_resource type="AudioStreamMicrophone" id="AudioStreamMicrophone_j7ygf"]
+
+[node name="Main" type="Node3D" node_paths=PackedStringArray("explosion", "burger")]
+script = ExtResource("1_fsva1")
+explosion = NodePath("XROrigin3D/SharedAnchor/Explosion")
+burger = NodePath("XROrigin3D/SharedAnchor/Burger")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_m0xew")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.677077, -0.692092, 0.25015, 0.264251, 0.545897, 0.79509, -0.686831, -0.472235, 0.552501, 0, 0, 0)
+
+[node name="XROrigin3D" type="XROrigin3D" parent="."]
+
+[node name="XRCamera3D" type="XRCamera3D" parent="XROrigin3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.352791, 0)
+
+[node name="ConeOffset" type="Node3D" parent="XROrigin3D/XRCamera3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.125, -1)
+
+[node name="LeftHand" type="XRController3D" parent="XROrigin3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.460909, 0.388594, -0.241118)
+tracker = &"left_hand"
+pose = &"grip"
+
+[node name="LeftControllerFbRenderModel" type="OpenXRFbRenderModel" parent="XROrigin3D/LeftHand"]
+unique_name_in_owner = true
+
+[node name="Label3D" type="Label3D" parent="XROrigin3D/LeftHand"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, -0.124379, -0.185838)
+pixel_size = 0.001
+text = "Welcome to Aaaaaahhh! The Game.
+An invisible hamburger is somewhere 
+in your room, and can only be made
+visible by yelling at it. Walk around your
+room and yell at everything until you
+locate and explode the burger.  Keep
+doing that over and over until you 
+get bored, lose your voice, or the 
+neighbors complain."
+font_size = 12
+outline_size = 5
+
+[node name="Sound" type="Label3D" parent="XROrigin3D/LeftHand" node_paths=PackedStringArray("audio_stream_player")]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, -0.124379, -0.284382)
+pixel_size = 0.001
+modulate = Color(0, 1, 0, 1)
+text = "Volume: 0.0"
+font_size = 14
+outline_size = 5
+script = ExtResource("2_272bh")
+audio_stream_player = NodePath("../../../AudioStreamPlayer")
+
+[node name="Status" type="Label3D" parent="XROrigin3D/LeftHand"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, -0.12437901, -0.31305653)
+pixel_size = 0.001
+modulate = Color(0.7446295, 0.89588684, 0.3948224, 1)
+text = "[Game status]"
+font_size = 14
+outline_size = 5
+script = ExtResource("3_4c57u")
+
+[node name="RightHand" type="XRController3D" parent="XROrigin3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.478861, 0.468292, -0.241097)
+tracker = &"right_hand"
+pose = &"grip"
+
+[node name="RightControllerFbRenderModel" type="OpenXRFbRenderModel" parent="XROrigin3D/RightHand"]
+render_model_type = 1
+unique_name_in_owner = true
+
+[node name="Label3D" type="Label3D" parent="XROrigin3D/RightHand"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, -0.124379, -0.185838)
+pixel_size = 0.001
+text = "Since burger blasting is better with friends, 
+try using co-located multiplayer mode. Press
+the Meta button and invite a friend.
+NOTE: must be in the same physical location,
+on the same WiFi network, and you probably
+make sure you install from the Meta Quest 
+Store instead of side-loading (for Platform
+features to work).
+
+[A Button] - Resets burger position
+[X Button] - Toggles burger sparkles (as a hint)
+"
+font_size = 12
+outline_size = 5
+
+[node name="Hint" type="Label3D" parent="XROrigin3D/RightHand"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, -0.12437901, -0.29468235)
+pixel_size = 0.001
+modulate = Color(0, 1, 1, 1)
+text = "SPARKLE HINT VISIBLE"
+font_size = 14
+outline_size = 5
+
+[node name="OpenXRFbSceneManager" type="OpenXRFbSceneManager" parent="XROrigin3D"]
+default_scene = ExtResource("4_3u3ah")
+
+[node name="OpenXRFbSpatialAnchorManager" type="OpenXRFbSpatialAnchorManager" parent="XROrigin3D"]
+scene = ExtResource("5_g7mio")
+
+[node name="SharedAnchor" type="Node3D" parent="XROrigin3D"]
+
+[node name="Burger" parent="XROrigin3D/SharedAnchor" instance=ExtResource("7_kek77")]
+
+[node name="Explosion" parent="XROrigin3D/SharedAnchor" instance=ExtResource("4_lquwl")]
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 2.0
+one_shot = true
+autostart = true
+
+[node name="MetaPlatform" type="Node" parent="."]
+script = ExtResource("8_5vw27")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_4c57u")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = SubResource("AudioStreamMicrophone_j7ygf")
+autoplay = true
+bus = &"Record"
+playback_type = 2
+script = ExtResource("8_kek77")
+
+[node name="MultiplayerManager" type="Node" parent="."]
+script = ExtResource("9_kek77")
+
+[connection signal="focus_gained" from="." to="MetaPlatform" method="_on_main_focus_gained"]
+[connection signal="focus_gained" from="." to="AudioStreamPlayer" method="_on_main_focus_gained"]
+[connection signal="focus_lost" from="." to="XROrigin3D/LeftHand/Sound" method="_on_main_focus_lost"]
+[connection signal="focus_lost" from="." to="MetaPlatform" method="_on_main_focus_lost"]
+[connection signal="focus_lost" from="." to="AudioStreamPlayer" method="_on_main_focus_lost"]
+[connection signal="update_message" from="." to="XROrigin3D/LeftHand/Status" method="_on_main_update_message"]
+[connection signal="button_pressed" from="XROrigin3D/LeftHand" to="." method="_on_left_hand_button_pressed"]
+[connection signal="button_pressed" from="XROrigin3D/RightHand" to="." method="_on_right_hand_button_pressed"]
+[connection signal="openxr_fb_scene_anchor_created" from="XROrigin3D/OpenXRFbSceneManager" to="." method="_on_open_xr_fb_scene_manager_openxr_fb_scene_anchor_created"]
+[connection signal="openxr_fb_scene_capture_completed" from="XROrigin3D/OpenXRFbSceneManager" to="." method="_on_scene_manager_scene_capture_completed"]
+[connection signal="openxr_fb_scene_data_missing" from="XROrigin3D/OpenXRFbSceneManager" to="." method="_on_scene_manager_scene_data_missing"]
+[connection signal="openxr_fb_spatial_anchor_track_failed" from="XROrigin3D/OpenXRFbSpatialAnchorManager" to="." method="_on_open_xr_fb_spatial_anchor_manager_openxr_fb_spatial_anchor_track_failed"]
+[connection signal="openxr_fb_spatial_anchor_tracked" from="XROrigin3D/OpenXRFbSpatialAnchorManager" to="." method="_on_spatial_anchor_tracked"]
+[connection signal="openxr_fb_spatial_anchor_untracked" from="XROrigin3D/OpenXRFbSpatialAnchorManager" to="." method="_on_spatial_anchor_untracked"]
+[connection signal="burger_found" from="XROrigin3D/SharedAnchor/Burger" to="." method="_on_burger_burger_found"]
+[connection signal="timeout" from="Timer" to="." method="_on_game_setup_timer_timeout"]
+[connection signal="platform_initialized" from="MetaPlatform" to="MultiplayerManager" method="_on_meta_platform_platform_initialized"]
+[connection signal="user_joined" from="MultiplayerManager" to="." method="_on_multiplayer_manager_user_joined"]
+
+[editable path="XROrigin3D/SharedAnchor/Explosion"]
